@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ public class MovingPlatform : NetworkBehaviour
     [SerializeField] private float initialReturnDelay = 2f;
     [SerializeField] private float moveSpeed = 2f;
     [SerializeField] private Transform[] movePoints;
+    [SerializeField] private List<string> tags;
 
     private int currentPoint = 0;
     private Vector3 initialPosition;
@@ -23,11 +25,14 @@ public class MovingPlatform : NetworkBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player"))
-            return;
-
-        if (moveRoutine == null)
-            moveRoutine = StartCoroutine(MovePlatform());
+        foreach (string tag in tags)
+        {
+            if (!other.CompareTag(tag))
+                continue;
+            
+            if (moveRoutine == null)
+                moveRoutine = StartCoroutine(MovePlatform());
+        }
     }
 
     private IEnumerator MovePlatform()
