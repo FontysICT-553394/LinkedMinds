@@ -68,10 +68,8 @@ public class PlayerMovementScript : NetworkBehaviour
                 layerMask |= lm.value;
         }
         
-        Debug.Log(origin + " with mask " + layerMask);
         RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, distance, layerMask);
         Debug.DrawRay(origin, Vector2.down * distance, Color.red, 3f);
-        Debug.Log(hit.collider);
 
         if (hit.collider != null && !hit.collider.isTrigger && hit.collider.gameObject != gameObject)
             return true;
