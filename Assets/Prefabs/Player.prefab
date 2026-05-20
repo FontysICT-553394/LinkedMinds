@@ -231,6 +231,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementScript
   ShowTopMostFoldoutHeaderGroup: 1
   playerCamera: {fileID: 2775749513350361244}
+  audioListener: {fileID: 9219293784945029360}
   rigidBody2D: {fileID: 9017898016301983388}
   moveSpeed: 5
   jumpForce: 5

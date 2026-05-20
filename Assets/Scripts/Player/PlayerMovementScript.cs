@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class PlayerMovementScript : NetworkBehaviour
 {
     [SerializeField] private Camera playerCamera;
+    [SerializeField] private AudioListener audioListener;
     [SerializeField] private Rigidbody2D rigidBody2D;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float jumpForce = 7f;
@@ -87,6 +88,9 @@ public class PlayerMovementScript : NetworkBehaviour
 
             if (playerInput != null)
                 playerInput.enabled = false;
+            
+            if(audioListener != null)
+                audioListener.enabled = false;
         }
     }
 }
