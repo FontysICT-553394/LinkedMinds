@@ -6,6 +6,8 @@ TagManager:
   tags:
   - PushBox
   - Ground
+  - HideForClient
+  - HideForHost
   layers:
   - Default
   - TransparentFX

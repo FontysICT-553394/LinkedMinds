@@ -19,20 +19,8 @@ public class SimonSaysManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         if (IsServer)
-        {
-            // Player 1 (Host/Server) only sees the pattern
-            simonSaysInput.gameObject.SetActive(false);
             GeneratePattern();
-        }
-        else
-        {
-            // Player 2 (Client) only gets the inputs
-            simonSaysSee.gameObject.SetActive(false);
-            foreach (GameObject obj in levelObjects)
-            {
-                obj.SetActive(false);
-            }
-        }
+        
     }
 
     [ServerRpc(RequireOwnership = false)]
