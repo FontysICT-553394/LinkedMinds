@@ -23,6 +23,11 @@ public class MovingPlatform : NetworkBehaviour
         initialPosition = platform.transform.position;
     }
 
+    public void MoveWall()
+    {
+        moveRoutine = StartCoroutine(MovePlatform());
+    }
+    
     private void OnTriggerEnter2D(Collider2D other)
     {
         foreach (string tag in tags)
