@@ -69,6 +69,9 @@ public class MovingPlatform : NetworkBehaviour
     {
         if (platform == null || movePoints == null || movePoints.Length == 0)
             yield break;
+        
+        if (initialReturnDelay < 0f)
+            yield break;
 
         yield return new WaitForSeconds(initialReturnDelay);
 

@@ -19,8 +19,23 @@ public class SimonSaysManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         if (IsServer)
+        {
             GeneratePattern();
-        
+        }
+        else
+        {
+            // If we are a joining client, request the current pattern from the server
+            RequestCurrentPatternServerRpc();
+        }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void RequestCurrentPatternServerRpc()
+    {
+        if (pattern.Count > 0)
+        {
+            ShowPatternClientRpc(string.Join(",", pattern));
+        }
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -79,44 +94,49 @@ public class SimonSaysManager : NetworkBehaviour
     [ClientRpc]
     private void ShowPatternClientRpc(string patternString)
     {
-        // Ignore visual RPCs on the Client (Player 2)
-        if (!IsServer) return;
-
-        List<string> patternList = new List<string>(patternString.Split(','));
-        simonSaysSee.StartShowingPattern(patternList);
+        // Only run the coroutine if this client actually has the visual object enabled
+        if (simonSaysSee != null && simonSaysSee.gameObject.activeInHierarchy)
+        {
+            List<string> patternList = new List<string>(patternString.Split(','));
+            simonSaysSee.StartShowingPattern(patternList);
+        }
     }
 
     [ClientRpc]
     private void StopShowingPatternClientRpc()
     {
-        if (IsServer) simonSaysSee.StopShowingPattern();
+        if (simonSaysSee != null && simonSaysSee.gameObject.activeInHierarchy)
+        {
+            simonSaysSee.StopShowingPattern();
+        }
     }
 
     [ClientRpc]
     private void SetLevelColorClientRpc(int roundIndex, Color color)
     {
-        if (IsServer) levelObjects[roundIndex].GetComponent<SpriteRenderer>().color = color;
+        if (levelObjects != null && levelObjects.Count > roundIndex && levelObjects[roundIndex] != null)
+        {
+            levelObjects[roundIndex].GetComponent<SpriteRenderer>().color = color;
+        }
     }
 
     [ClientRpc]
     private void ResetLevelsClientRpc()
     {
-        if (!IsServer) return;
-        
         foreach (GameObject obj in levelObjects)
-            obj.GetComponent<SpriteRenderer>().color = Color.red;
+        {
+            if (obj != null)
+            {
+                obj.GetComponent<SpriteRenderer>().color = Color.red;
+            }
+        }
     }
 
     [ClientRpc]
     private void SuccessConditionClientRpc()
     {
         Debug.Log("Simon Says Puzzle Completed!");
-        
-        // Ensure success events only try to affect enabled visuals/logic
-        if (IsServer) 
-        {
-            onSuccess.Invoke();
-        }
+        onSuccess?.Invoke();
     }
 
     private string NumberToColor(int num)

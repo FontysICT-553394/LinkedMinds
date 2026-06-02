@@ -23,13 +23,11 @@ public class MovingPlatformStayMultiplayer : NetworkBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!IsServer) return; // Only process triggers on the server
-
         foreach (string tag in tags)
         {
             if (other.CompareTag(tag))
             {
-                HandleMovementClientRpc(true);
+                RequestMovementServerRpc(true);
                 break;
             }
         }
@@ -37,16 +35,20 @@ public class MovingPlatformStayMultiplayer : NetworkBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (!IsServer) return; // Only process triggers on the server
-
         foreach (string tag in tags)
         {
             if (other.CompareTag(tag))
             {
-                HandleMovementClientRpc(false);
+                RequestMovementServerRpc(false);
                 break;
             }
         }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    private void RequestMovementServerRpc(bool isMovingForward)
+    {
+        HandleMovementClientRpc(isMovingForward);
     }
 
     [ClientRpc]
@@ -55,7 +57,11 @@ public class MovingPlatformStayMultiplayer : NetworkBehaviour
         if (moveRoutine != null)
             StopCoroutine(moveRoutine);
 
-        moveRoutine = StartCoroutine(MoveRoutine(isMovingForward));
+        // Optional: ensure the platform is actually active locally before moving 
+        if (platform != null && platform.activeInHierarchy)
+        {
+            moveRoutine = StartCoroutine(MoveRoutine(isMovingForward));
+        }
     }
 
     private IEnumerator MoveRoutine(bool isMovingForward)
